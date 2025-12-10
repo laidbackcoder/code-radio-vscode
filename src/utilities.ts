@@ -1,9 +1,9 @@
 // imports
 import * as vscode from "vscode";
-import { platform as osPlatform } from 'os';
+import { platform as osPlatform } from "os";
+import { existsSync } from "fs";
 // constants
 export const appName = "coderadio";
- 
 
 // functions
 /**
@@ -11,13 +11,18 @@ export const appName = "coderadio";
  * @returns The path of the vlc media player
  */
 export function getMediaPlayer() {
-    let vlcPath = "";
-    if (osPlatform().startsWith('win')) {
-        vlcPath = "C:\\Program Files\\VideoLAN\\VLC\\vlc.exe"; //win
-    } else if (osPlatform().startsWith('darwin')) {
-        vlcPath = "/Applications/VLC.app/Contents/MacOS/VLC"; //mac
-    } else {
-        vlcPath = "/snap/bin/vlc"; //linux
+  let vlcPath = "";
+  if (osPlatform().startsWith("win")) {
+    vlcPath = "C:\\Program Files\\VideoLAN\\VLC\\vlc.exe"; //win
+  } else if (osPlatform().startsWith("darwin")) {
+    vlcPath = "/Applications/VLC.app/Contents/MacOS/VLC"; //mac
+  } else {
+    // Check for VLC in common Linux locations
+    vlcPath = "/snap/bin/vlc"; //snap
+
+    if (!existsSync(vlcPath)) {
+      vlcPath = "/usr/bin/vlc"; //apt-get
     }
-    return vscode.workspace.getConfiguration(appName).get("vlc_path") || vlcPath;
+  }
+  return vscode.workspace.getConfiguration(appName).get("vlc_path") || vlcPath;
 }
