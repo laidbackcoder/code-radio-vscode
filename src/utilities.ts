@@ -18,11 +18,14 @@ export function getMediaPlayer() {
     vlcPath = "/Applications/VLC.app/Contents/MacOS/VLC"; //mac
   } else {
     // Check for VLC in common Linux locations
-    vlcPath = "/snap/bin/vlc"; //snap
-
-    if (!existsSync(vlcPath)) {
-      vlcPath = "/usr/bin/vlc"; //apt-get
-    }
+    const linuxPaths = [
+      "/snap/bin/vlc",           // snap
+      "/usr/bin/vlc",            // apt-get, yum
+      "/usr/local/bin/vlc",      // manual install
+      "/opt/vlc/bin/vlc"         // custom install
+    ];
+    
+    vlcPath = linuxPaths.find(path => existsSync(path)) || "/usr/bin/vlc";
   }
   return vscode.workspace.getConfiguration(appName).get("vlc_path") || vlcPath;
 }

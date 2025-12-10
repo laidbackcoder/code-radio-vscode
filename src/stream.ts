@@ -25,6 +25,19 @@ export async function playStream() {
     vscode.window.showInformationMessage("Can't play, no internet connection.");
     return;
   }
+  
+  // Check if VLC is installed
+  const { existsSync } = require("fs");
+  const { getMediaPlayer } = require("./utilities");
+  const vlcPath = getMediaPlayer();
+  
+  if (!existsSync(vlcPath)) {
+    vscode.window.showErrorMessage(
+      `VLC not found at: ${vlcPath}. Please install VLC or set the correct path in settings (coderadio.vlc_path).`
+    );
+    return;
+  }
+  
   updateSidebar("◼ Code Radio", "◼ Stop playing", "coderadio.stop");
   startTerminal();
 }

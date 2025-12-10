@@ -8,7 +8,7 @@ const windowsTerminal = "C:\\Windows\\System32\\cmd.exe";
 const linuxTerminal = "/bin/bash";
 const codeRadioUrl =
   "https://coderadio-admin-v2.freecodecamp.org/listen/coderadio/radio.mp3";
-const startCommand = `"${getMediaPlayer()}" "${codeRadioUrl}" --intf dummy`;
+const startCommand = `"${getMediaPlayer()}" "${codeRadioUrl}" --intf dummy --no-video`;
 // variables
 let terminal: vscode.Terminal;
 
@@ -24,8 +24,9 @@ export async function startTerminal() {
     hideFromUser: true,
   });
   terminal.sendText(startCommand);
+  // Don't dispose terminal immediately on Windows - let VLC start properly
   if (osPlatform().startsWith("win")) {
-    setTimeout(() => terminal.dispose(), 3000); // it's not necessary to keep the terminal open in windows
+    setTimeout(() => terminal.dispose(), 5000); // increased timeout to ensure VLC starts
   }
 }
 
